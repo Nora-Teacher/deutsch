@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deutsch im Restaurant</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #fdf6ec;
+    --dark: #1a1208;
+    --gold: #c8933a;
+    --gold-light: #e8b96a;
+    --rust: #8b3a1a;
+    --sage: #4a6741;
+    --sage-light: #7aab6f;
+    --warm-gray: #8a7d6e;
+    --card-bg: #fff9f0;
+    --border: #e8d9c0;
+    --error: #b54040;
+    --success: #3a7a4a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--dark);
+    min-height: 1400px;
+    background-image: 
+      radial-gradient(ellipse at 10% 20%, rgba(200,147,58,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 90% 80%, rgba(74,103,65,0.06) 0%, transparent 50%);
+  }
+  .header {
+    background: var(--dark);
+    color: var(--cream);
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+  }
+  .header-flag { font-size: 28px; }
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    color: var(--gold-light);
+    letter-spacing: 0.5px;
+  }
+  .header p { font-size: 0.78rem; color: var(--warm-gray); margin-top: 2px; }
+  .header-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+  #user-info { font-size: 0.82rem; color: var(--gold-light); }
+  .btn-logout {
+    background: transparent;
+    border: 1px solid var(--warm-gray);
+    color: var(--warm-gray);
+    padding: 5px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+    display: none;
+  }
+  .btn-logout:hover { border-color: var(--gold-light); color: var(--gold-light); }
+
+  .screen { display: none; padding: 32px 24px; max-width: 720px; margin: 0 auto; }
+  .screen.active { display: block; }
+
+  /* ── LOGIN ── */
+  .login-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 40px 36px;
+    margin-top: 24px;
+    box-shadow: 0 4px 32px rgba(0,0,0,0.06);
+  }
+  .login-card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    margin-bottom: 8px;
+    color: var(--dark);
+  }
+  .login-card p { color: var(--warm-gray); font-size: 0.88rem; margin-bottom: 28px; }
+  .role-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    background: var(--border);
+    border-radius: 10px;
+    padding: 4px;
+  }
+  .role-tab {
+    flex: 1;
+    padding: 10px;
+    text-align: center;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+    color: var(--warm-gray);
+    border: none;
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .role-tab.active { background: var(--dark); color: var(--gold-light); }
+  .form-group { margin-bottom: 18px; }
+  .form-group label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 6px; color: var(--dark); }
+  .form-group input {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    font-size: 0.95rem;
+    font-family: 'DM Sans', sans-serif;
+    background: white;
+    color: var(--dark);
+    transition: border-color 0.2s;
+  }
+  .form-group input:focus { outline: none; border-color: var(--gold); }
+  .btn-primary {
+    width: 100%;
+    padding: 13px;
+    background: var(--gold);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    margin-top: 4px;
+  }
+  .btn-primary:hover { background: var(--gold-light); transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+  .error-msg { color: var(--error); font-size: 0.82rem; margin-top: 8px; display: none; }
+
+  /* ── SETUP ── */
+  .setup-section { margin-bottom: 28px; }
+  .setup-section h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    margin-bottom: 14px;
+    color: var(--dark);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .select-card {
+    background: var(--card-bg);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 16px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+  }
+  .select-card:hover { border-color: var(--gold); box-shadow: 0 2px 12px rgba(200,147,58,0.15); }
+  .select-card.selected { border-color: var(--gold); background: #fff5e6; }
+  .select-card .icon { font-size: 2rem; margin-bottom: 6px; }
+  .select-card .label { font-weight: 600; font-size: 0.92rem; }
+  .select-card .sublabel { font-size: 0.75rem; color: var(--warm-gray); margin-top: 2px; }
+  .scenario-list { display: flex; flex-direction: column; gap: 8px; }
+  .scenario-item {
+    background: var(--card-bg);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.2s;
+    font-size: 0.9rem;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .scenario-item:hover { border-color: var(--gold); }
+  .scenario-item.selected { border-color: var(--sage); background: #eef5ec; }
+  .scenario-item .s-icon { font-size: 1.3rem; }
+  .scenario-item .s-label { font-weight: 600; }
+  .scenario-item .s-desc { font-size: 0.76rem; color: var(--warm-gray); }
+  .btn-start {
+    width: 100%;
+    margin-top: 24px;
+    padding: 14px;
+    background: var(--sage);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-start:hover { background: var(--sage-light); }
+
+  /* ── DIALOGO ── */
+  .dialogue-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .dialogue-meta { display: flex; gap: 8px; flex-wrap: wrap; }
+  .badge {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .badge-role { background: #fff0d4; color: var(--gold); border: 1px solid var(--gold-light); }
+  .badge-scenario { background: #eef5ec; color: var(--sage); border: 1px solid var(--sage-light); }
+  .progress-bar {
+    background: var(--border);
+    border-radius: 10px;
+    height: 6px;
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--sage-light));
+    border-radius: 10px;
+    transition: width 0.5s ease;
+  }
+  .message-box {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 18px;
+    position: relative;
+  }
+  .message-box .speaker {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--warm-gray);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 8px;
+  }
+  .message-box .de-text {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--dark);
+    line-height: 1.5;
+    margin-bottom: 6px;
+  }
+  .translation-toggle {
+    background: none;
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    color: var(--warm-gray);
+    font-size: 0.78rem;
+    font-family: 'DM Sans', sans-serif;
+    padding: 5px 12px;
+    margin-top: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: block;
+  }
+  .translation-toggle:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+  .message-box .it-translation {
+    font-size: 0.82rem;
+    color: var(--warm-gray);
+    font-style: italic;
+  }
+  .tts-btn {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: var(--dark);
+    color: var(--gold-light);
+    border: none;
+    border-radius: 50%;
+    width: 38px;
+    height: 38px;
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s, background 0.2s;
+  }
+  .tts-btn:hover { transform: scale(1.1); background: var(--gold); }
+  .tts-btn.playing { background: var(--gold); animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+
+  .answer-area { margin-bottom: 16px; }
+  .answer-area label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 8px; }
+  .input-row { display: flex; gap: 8px; align-items: flex-start; }
+  .answer-area textarea {
+    flex: 1;
+    padding: 12px 14px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-size: 0.97rem;
+    font-family: 'DM Sans', sans-serif;
+    resize: vertical;
+    min-height: 70px;
+    transition: border-color 0.2s;
+    color: var(--dark);
+    background: white;
+  }
+  .answer-area textarea:focus { outline: none; border-color: var(--gold); }
+  .stt-btn {
+    background: var(--dark);
+    color: var(--gold-light);
+    border: none;
+    border-radius: 10px;
+    width: 48px;
+    height: 48px;
+    cursor: pointer;
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.2s, transform 0.2s;
+    margin-top: 2px;
+  }
+  .stt-btn:hover { background: var(--rust); transform: scale(1.05); }
+  .stt-btn.recording { background: var(--error); animation: pulse 0.8s infinite; }
+  .stt-hint { font-size: 0.72rem; color: var(--warm-gray); margin-top: 5px; }
+
+  .action-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn-send {
+    flex: 1;
+    padding: 12px;
+    background: var(--dark);
+    color: var(--gold-light);
+    border: none;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-send:hover { background: #2d2010; }
+  .btn-hint {
+    padding: 12px 18px;
+    background: transparent;
+    color: var(--warm-gray);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-size: 0.88rem;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-hint:hover { border-color: var(--gold); color: var(--gold); }
+
+  .feedback-box {
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-top: 16px;
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+  .feedback-box.correct { background: #eef8f0; border: 1.5px solid #7aab6f; }
+  .feedback-box.wrong { background: #fff4f0; border: 1.5px solid #d4806a; }
+  .feedback-box.hint { background: #fff9ec; border: 1.5px solid var(--gold-light); }
+  .feedback-box .fb-title { font-weight: 700; font-size: 0.85rem; margin-bottom: 6px; }
+  .feedback-box.correct .fb-title { color: var(--success); }
+  .feedback-box.wrong .fb-title { color: var(--rust); }
+  .feedback-box.hint .fb-title { color: var(--gold); }
+  .feedback-box .fb-body { font-size: 0.88rem; line-height: 1.5; }
+  .feedback-box .fb-correction { font-size: 0.88rem; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(0,0,0,0.08); }
+
+  .btn-next {
+    width: 100%;
+    margin-top: 14px;
+    padding: 12px;
+    background: var(--sage);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-next:hover { background: var(--sage-light); }
+
+  .loading-spinner {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    color: var(--warm-gray);
+    font-size: 0.85rem;
+    margin-top: 12px;
+  }
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid var(--border);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── FINE DIALOGO ── */
+  .summary-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    text-align: center;
+  }
+  .summary-card h2 { font-family: 'Playfair Display', serif; font-size: 1.7rem; margin-bottom: 8px; }
+  .summary-score {
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--gold);
+    margin: 16px 0;
+  }
+  .summary-breakdown { text-align: left; margin: 20px 0; }
+  .breakdown-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+  .btn-again {
+    margin-top: 20px;
+    padding: 13px 32px;
+    background: var(--dark);
+    color: var(--gold-light);
+    border: none;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+  }
+
+  /* ── INSEGNANTE ── */
+  .teacher-header { margin-bottom: 24px; }
+  .teacher-header h2 { font-family: 'Playfair Display', serif; font-size: 1.5rem; margin-bottom: 4px; }
+  .teacher-header p { color: var(--warm-gray); font-size: 0.85rem; }
+  .session-list { display: flex; flex-direction: column; gap: 12px; }
+  .session-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    cursor: pointer;
+    transition: box-shadow 0.2s;
+  }
+  .session-card:hover { box-shadow: 0 2px 16px rgba(0,0,0,0.08); }
+  .session-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+  .session-student { font-weight: 700; font-size: 1rem; }
+  .session-date { font-size: 0.75rem; color: var(--warm-gray); }
+  .session-meta { display: flex; gap: 8px; flex-wrap: wrap; }
+  .session-detail { display: none; margin-top: 14px; border-top: 1px solid var(--border); padding-top: 14px; }
+  .session-detail.open { display: block; }
+  .exchange { margin-bottom: 12px; padding: 10px 12px; background: white; border-radius: 8px; font-size: 0.82rem; }
+  .exchange .ex-prompt { color: var(--warm-gray); margin-bottom: 4px; }
+  .exchange .ex-answer { color: var(--dark); font-weight: 500; }
+  .exchange .ex-eval { margin-top: 4px; font-size: 0.75rem; }
+  .ex-correct { color: var(--success); }
+  .ex-wrong { color: var(--rust); }
+  .ex-skipped { color: var(--warm-gray); }
+  .ex-translation-used { color: #a07030; font-size: 0.72rem; margin-top: 3px; font-style: italic; }
+  .no-sessions { text-align: center; color: var(--warm-gray); padding: 48px; font-style: italic; }
+  .btn-clear { 
+    margin-top: 20px;
+    padding: 8px 16px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.8rem;
+    color: var(--warm-gray);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  /* utility */
+  .mt-12 { margin-top: 12px; }
+  .text-center { text-align: center; }
+  @media (max-width: 500px) {
+    .card-grid { grid-template-columns: 1fr; }
+    .header h1 { font-size: 1.1rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <span class="header-flag">🇩🇪</span>
+  <div>
+    <h1>Deutsch im Restaurant</h1>
+    <p>Tedesco per la ristorazione · Livello A1</p>
+  </div>
+  <div class="header-right">
+    <span id="user-info"></span>
+    <button class="btn-logout" id="btn-logout" onclick="logout()" style="display:none">Esci</button>
+  </div>
+</div>
+
+<!-- SCREEN: LOGIN -->
+<div class="screen active" id="screen-login">
+  <div class="login-card">
+    <h2>Benvenuto / Willkommen 👋</h2>
+    <p>Accedi per iniziare il tuo esercizio di tedesco professionale.</p>
+    <div class="role-tabs">
+      <button class="role-tab active" id="tab-student" onclick="switchLoginTab('student')">👨‍🎓 Studente</button>
+      <button class="role-tab" id="tab-teacher" onclick="switchLoginTab('teacher')">👩‍🏫 Insegnante</button>
+    </div>
+    <div id="login-student-form">
+      <div class="form-group">
+        <label>Il tuo nome</label>
+        <input type="text" id="student-name" placeholder="es. Marco Rossi" />
+      </div>
+      <button class="btn-primary" onclick="loginStudent()">Inizia →</button>
+    </div>
+    <div id="login-teacher-form" style="display:none">
+      <div class="form-group">
+        <label>Password insegnante</label>
+        <input type="password" id="teacher-pass" placeholder="••••••" onkeydown="if(event.key==='Enter')loginTeacher()" />
+      </div>
+      <button class="btn-primary" onclick="loginTeacher()">Accedi →</button>
+      <p class="error-msg" id="pass-error">Password errata. Riprova.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: SETUP -->
+<div class="screen" id="screen-setup">
+  <div class="setup-section">
+    <h3>👤 Scegli il tuo ruolo</h3>
+    <div class="card-grid">
+      <div class="select-card" id="card-cameriere" onclick="selectRole('Cameriere')">
+        <div class="icon">🤵</div>
+        <div class="label">Cameriere</div>
+        <div class="sublabel">Kellner/in</div>
+      </div>
+      <div class="select-card" id="card-cuoco" onclick="selectRole('Cuoco')">
+        <div class="icon">👨‍🍳</div>
+        <div class="label">Cuoco</div>
+        <div class="sublabel">Koch/Köchin</div>
+      </div>
+    </div>
+  </div>
+  <div class="setup-section" id="scenario-section" style="display:none">
+    <h3>🎭 Scegli lo scenario</h3>
+    <div class="scenario-list" id="scenario-list"></div>
+  </div>
+  <button class="btn-start" id="btn-start" onclick="startDialogue()" style="display:none">Inizia il dialogo ▶</button>
+</div>
+
+<!-- SCREEN: DIALOGO -->
+<div class="screen" id="screen-dialogue">
+  <div class="dialogue-header">
+    <div class="dialogue-meta">
+      <span class="badge badge-role" id="dlg-badge-role"></span>
+      <span class="badge badge-scenario" id="dlg-badge-scenario"></span>
+    </div>
+    <span style="font-size:0.8rem;color:var(--warm-gray)" id="dlg-step"></span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="dlg-progress"></div></div>
+
+  <div class="message-box">
+    <div class="speaker" id="dlg-speaker"></div>
+    <div class="de-text" id="dlg-text"></div>
+    <button class="translation-toggle" id="translation-toggle" onclick="showTranslation()" style="display:none">
+      🇮🇹 Non ho capito — mostra traduzione
+    </button>
+    <div class="it-translation" id="dlg-translation" style="display:none"></div>
+    <button class="tts-btn" id="tts-btn" onclick="speakText()" title="Ascolta la frase">🔊</button>
+  </div>
+
+  <div class="answer-area">
+    <label>✍️ La tua risposta in tedesco</label>
+    <div class="input-row">
+      <textarea id="answer-input" placeholder="Scrivi qui la tua risposta…" rows="3"></textarea>
+      <button class="stt-btn" id="stt-btn" onclick="toggleSTT()" title="Detta la risposta">🎙️</button>
+    </div>
+    <p class="stt-hint">💡 Puoi anche dettare la risposta premendo il microfono (accessibilità DSA)</p>
+  </div>
+
+  <div class="action-row">
+    <button class="btn-send" onclick="sendAnswer()">Invia risposta ↵</button>
+    <button class="btn-hint" onclick="requestHint()">💡 Aiuto</button>
+  </div>
+
+  <div class="loading-spinner" id="loading-spinner">
+    <div class="spinner"></div>
+    <span>Claude sta valutando la risposta…</span>
+  </div>
+
+  <div class="feedback-box" id="feedback-box">
+    <div class="fb-title" id="fb-title"></div>
+    <div class="fb-body" id="fb-body"></div>
+    <div class="fb-correction" id="fb-correction" style="display:none"></div>
+  </div>
+
+  <button class="btn-next" id="btn-next" onclick="nextStep()" style="display:none">Prossima battuta →</button>
+</div>
+
+<!-- SCREEN: SUMMARY -->
+<div class="screen" id="screen-summary">
+  <div class="summary-card">
+    <div style="font-size:3rem">🎉</div>
+    <h2>Dialogo completato!</h2>
+    <p style="color:var(--warm-gray);margin-bottom:8px">Ottimo lavoro, <span id="summary-name"></span>!</p>
+    <div class="summary-score" id="summary-score"></div>
+    <p style="font-size:0.85rem;color:var(--warm-gray);margin-bottom:16px">risposte corrette o quasi</p>
+    <div class="summary-breakdown" id="summary-breakdown"></div>
+    <button class="btn-again" onclick="goSetup()">Nuovo dialogo 🔄</button>
+  </div>
+</div>
+
+<!-- SCREEN: TEACHER -->
+<div class="screen" id="screen-teacher">
+  <div class="teacher-header">
+    <h2>📊 Pannello Insegnante</h2>
+    <p>Revisione dei dialoghi completati dagli studenti</p>
+    <div id="sheets-status" style="margin-top:10px;font-size:0.78rem;padding:8px 12px;border-radius:8px;display:none"></div>
+  </div>
+  <div class="session-list" id="session-list"></div>
+  <button class="btn-clear" onclick="clearSessions()">🗑️ Cancella tutti i log</button>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════
+// DATI: scenari e dialoghi
+// ══════════════════════════════════════════════════
+const SCENARIOS = {
+  Cameriere: [
+    {
+      id: 'prenotazione',
+      icon: '📅',
+      label: 'Prenotazione',
+      desc: 'Accettare o gestire prenotazioni telefoniche',
+      steps: [
+        { speaker: 'Cliente', de: 'Guten Abend. Ich moechte einen Tisch reservieren.', it: 'Buonasera. Vorrei prenotare un tavolo.' },
+        { speaker: 'Cameriere', de: 'Guten Abend! Fuer wie viele Personen, bitte?', it: 'Buonasera! Per quante persone, per favore?', expected: 'Fuer wie viele Personen', keywords: ['personen','wie viele','guten'] },
+        { speaker: 'Cliente', de: 'Fuer vier Personen, am Samstag um neunzehn Uhr.', it: 'Per quattro persone, sabato alle diciannove.' },
+        { speaker: 'Cameriere', de: 'Einen Moment, ich pruefe die Verfuegbarkeit.', it: 'Un momento, verifico la disponibilita.', expected: 'Einen Moment, ich pruefe die Verfuegbarkeit.', keywords: ['moment','pruefe','verfuegbarkeit'] },
+        { speaker: 'Cliente', de: 'Natuerlich, ich warte.', it: 'Certo, aspetto.' },
+        { speaker: 'Cameriere', de: 'Wir haben noch einen Tisch frei. Auf welchen Namen, bitte?', it: 'Abbiamo ancora un tavolo libero. A quale nome, per favore?', expected: 'Wir haben einen Tisch frei. Auf welchen Namen?', keywords: ['tisch','frei','namen','welchen'] },
+        { speaker: 'Cliente', de: 'Auf den Namen Schmidt.', it: 'A nome Schmidt.' },
+        { speaker: 'Cameriere', de: 'Sehr gut. Haben Sie besondere Wuensche, zum Beispiel einen Fenstertisch?', it: 'Benissimo. Ha desideri particolari, per esempio un tavolo vicino alla finestra?', expected: 'Haben Sie besondere Wuensche?', keywords: ['wuensche','besondere','fenster','haben'] },
+        { speaker: 'Cliente', de: 'Ja, gerne einen Tisch am Fenster.', it: 'Si, volentieri un tavolo vicino alla finestra.' },
+        { speaker: 'Cameriere', de: 'Perfekt! Ihr Tisch am Fenster ist reserviert. Wir freuen uns auf Sie!', it: 'Perfetto! Il suo tavolo vicino alla finestra e prenotato. La aspettiamo!', expected: 'Perfekt! Ihr Tisch ist reserviert. Wir freuen uns auf Sie!', keywords: ['perfekt','reserviert','freuen','fenster'] },
+      ]
+    },
+    {
+      id: 'accoglienza',
+      icon: '🚪',
+      label: 'Accoglienza',
+      desc: 'Accogliere i clienti e accompagnarli al tavolo',
+      steps: [
+        { speaker: 'Cliente', de: 'Guten Abend! Wir haben eine Reservierung auf den Namen Bauer.', it: 'Buonasera! Abbiamo una prenotazione a nome Bauer.' },
+        { speaker: 'Cameriere', de: 'Guten Abend! Einen Moment bitte, ich suche Ihre Reservierung.', it: 'Buonasera! Un momento per favore, cerco la sua prenotazione.', expected: 'Guten Abend! Einen Moment, ich suche Ihre Reservierung.', keywords: ['moment','suche','reservierung','abend'] },
+        { speaker: 'Cliente', de: 'Danke. Wir sind zu dritt.', it: 'Grazie. Siamo in tre.' },
+        { speaker: 'Cameriere', de: 'Ja, ich habe Ihre Reservierung. Folgen Sie mir bitte, ich begleite Sie zu Ihrem Tisch.', it: 'Si, ho la sua prenotazione. Mi segua per favore, la accompagno al suo tavolo.', expected: 'Ich habe Ihre Reservierung. Folgen Sie mir bitte.', keywords: ['reservierung','folgen','begleite','tisch'] },
+        { speaker: 'Cliente', de: 'Ist der Tisch am Fenster frei?', it: 'E libero il tavolo vicino alla finestra?' },
+        { speaker: 'Cameriere', de: 'Leider ist dieser Tisch schon besetzt. Aber ich habe einen schoenen Tisch in der Mitte des Restaurants.', it: 'Purtroppo questo tavolo e gia occupato. Ma ho un bel tavolo al centro del ristorante.', expected: 'Leider ist der Tisch besetzt. Ich habe einen anderen schoenen Tisch fuer Sie.', keywords: ['leider','besetzt','tisch','mitte','anderen'] },
+        { speaker: 'Cliente', de: 'Gut, das ist kein Problem.', it: 'Bene, non e un problema.' },
+        { speaker: 'Cameriere', de: 'Bitte sehr, hier ist Ihr Tisch. Kann ich Ihnen die Getraenkekarte bringen?', it: 'Prego, ecco il suo tavolo. Posso portarle la carta delle bevande?', expected: 'Bitte sehr, hier ist Ihr Tisch. Kann ich die Getraenkekarte bringen?', keywords: ['tisch','getraenkekarte','bringen','hier'] },
+        { speaker: 'Cliente', de: 'Ja, danke. Und die Speisekarte auch, bitte.', it: 'Si, grazie. E anche il menu, per favore.' },
+        { speaker: 'Cameriere', de: 'Natuerlich! Ich bringe sofort Getraenkekarte und Speisekarte. Guten Appetit und einen angenehmen Abend!', it: 'Certo! Porto subito la carta delle bevande e il menu. Buon appetito e una piacevole serata!', expected: 'Natuerlich! Ich bringe sofort beide Karten. Einen angenehmen Abend!', keywords: ['bringe','speisekarte','getraenkekarte','angenehmen','abend'] },
+      ]
+    },
+    {
+      id: 'ordinazione',
+      icon: '📋',
+      label: 'Ordinazione',
+      desc: 'Prendere le ordinazioni al tavolo',
+      steps: [
+        { speaker: 'Cliente', de: 'Entschuldigung, wir moechten bestellen.', it: 'Scusi, vorremmo ordinare.' },
+        { speaker: 'Cameriere', de: 'Natuerlich! Moechten Sie zuerst etwas trinken?', it: 'Certo! Desidera prima qualcosa da bere?', expected: 'Natuerlich! Moechten Sie etwas trinken?', keywords: ['trinken','moechten','natuerlich','zuerst'] },
+        { speaker: 'Cliente', de: 'Ja, bitte eine Flasche Mineralwasser und ein Glas Rotwein.', it: 'Si, per favore una bottiglia di acqua minerale e un bicchiere di vino rosso.' },
+        { speaker: 'Cameriere', de: 'Sehr gerne. Moechten Sie stilles oder Sprudelwasser?', it: 'Volentieri. Desidera acqua naturale o frizzante?', expected: 'Moechten Sie stilles oder Sprudelwasser?', keywords: ['stilles','sprudel','wasser','moechten'] },
+        { speaker: 'Cliente', de: 'Stilles Wasser bitte. Und als Vorspeise die Suppe.', it: 'Acqua naturale per favore. E come antipasto la zuppa.' },
+        { speaker: 'Cameriere', de: 'Die Tagessuppe ist heute eine Tomatensuppe. Und als Hauptgericht?', it: 'La zuppa del giorno e oggi una zuppa di pomodoro. E come secondo?', expected: 'Die Tagessuppe ist heute … Und als Hauptgericht?', keywords: ['tagessuppe','hauptgericht','heute','tomaten'] },
+        { speaker: 'Cliente', de: 'Als Hauptgericht moechte ich das Wiener Schnitzel. Ist das mit Beilagen?', it: 'Come secondo vorrei la cotoletta alla viennese. E con contorno?' },
+        { speaker: 'Cameriere', de: 'Ja, das Schnitzel kommt mit Kartoffelsalat und Preiselbeeren. Moechten Sie noch etwas?', it: 'Si, la cotoletta viene con insalata di patate e mirtilli rossi. Desidera altro?', expected: 'Das Schnitzel kommt mit Kartoffelsalat. Moechten Sie noch etwas?', keywords: ['schnitzel','kartoffelsalat','beilagen','moechten','preiselbeeren'] },
+        { speaker: 'Cliente', de: 'Nein danke, das ist alles.', it: 'No grazie, e tutto.' },
+        { speaker: 'Cameriere', de: 'Ich wiederhole: eine Tomatensuppe, ein Wiener Schnitzel, Mineralwasser und ein Rotwein. Stimmt das?', it: 'Ripeto: una zuppa di pomodoro, una cotoletta alla viennese, acqua minerale e un vino rosso. E corretto?', expected: 'Ich wiederhole die Bestellung. Stimmt das?', keywords: ['wiederhole','stimmt','bestellung','tomatensuppe','schnitzel'] },
+      ]
+    },
+    {
+      id: 'pagamento',
+      icon: '💳',
+      label: 'Pagamento',
+      desc: 'Gestire il conto e i metodi di pagamento',
+      steps: [
+        { speaker: 'Cliente', de: 'Entschuldigung, wir moechten zahlen.', it: 'Scusi, vorremmo pagare.' },
+        { speaker: 'Cameriere', de: 'Natuerlich! Zusammen oder getrennt?', it: 'Certo! Insieme o separato?', expected: 'Natuerlich! Zusammen oder getrennt?', keywords: ['zusammen','getrennt','natuerlich'] },
+        { speaker: 'Cliente', de: 'Getrennt bitte. Ich zahle nur mein Essen.', it: 'Separato per favore. Pago solo il mio.' },
+        { speaker: 'Cameriere', de: 'Selbstverstaendlich. Einen Moment, ich berechne Ihren Anteil.', it: 'Certamente. Un momento, calcolo la sua parte.', expected: 'Selbstverstaendlich. Einen Moment, ich berechne Ihren Anteil.', keywords: ['selbstverstaendlich','moment','berechne','anteil'] },
+        { speaker: 'Cliente', de: 'Nehmen Sie auch Kreditkarten?', it: 'Accettate anche carte di credito?' },
+        { speaker: 'Cameriere', de: 'Ja, wir akzeptieren alle gaengigen Kreditkarten und auch kontaktloses Bezahlen.', it: 'Si, accettiamo tutte le principali carte di credito e anche il pagamento contactless.', expected: 'Ja, wir akzeptieren Kreditkarten und auch kontaktloses Bezahlen.', keywords: ['akzeptieren','kreditkarten','kontaktlos','bezahlen'] },
+        { speaker: 'Cliente', de: 'Gut. Was macht das fuer mich?', it: 'Bene. Quanto fa per me?' },
+        { speaker: 'Cameriere', de: 'Fuer Sie macht das zweiundvierzig Euro fuenfzig, bitte.', it: 'Per lei fa quarantadue euro e cinquanta, per favore.', expected: 'Fuer Sie macht das … Euro, bitte.', keywords: ['macht','euro','fuer','sie'] },
+        { speaker: 'Cliente', de: 'Bitte, hier ist meine Karte.', it: 'Prego, ecco la mia carta.' },
+        { speaker: 'Cameriere', de: 'Vielen Dank! Hier ist Ihre Quittung. Hat es Ihnen geschmeckt?', it: 'Grazie mille! Ecco la sua ricevuta. Le e piaciuto?', expected: 'Vielen Dank! Hier ist Ihre Quittung. Hat es Ihnen geschmeckt?', keywords: ['quittung','geschmeckt','dank','hier'] },
+      ]
+    },
+    {
+      id: 'reclamo',
+      icon: '😟',
+      label: 'Reclamo',
+      desc: 'Gestire una lamentela del cliente con professionalita',
+      steps: [
+        { speaker: 'Cliente', de: 'Entschuldigung, ich moechte mich beschweren.', it: 'Scusi, vorrei fare un reclamo.' },
+        { speaker: 'Cameriere', de: 'Oh, das tut mir leid. Was ist das Problem?', it: 'Oh, mi dispiace. Qual e il problema?', expected: 'Das tut mir leid. Was ist das Problem?', keywords: ['leid','problem','tut','was'] },
+        { speaker: 'Cliente', de: 'Die Suppe ist kalt und das Brot ist hart.', it: 'La zuppa e fredda e il pane e duro.' },
+        { speaker: 'Cameriere', de: 'Das tut mir sehr leid! Ich bringe Ihnen sofort eine neue, heisse Suppe und frisches Brot.', it: 'Mi dispiace molto! Le porto subito una nuova zuppa calda e pane fresco.', expected: 'Ich bringe Ihnen sofort eine neue Suppe und frisches Brot.', keywords: ['bringe','sofort','suppe','brot','heisse','frisches'] },
+        { speaker: 'Cliente', de: 'Und das Fleisch war zu durch. Ich hatte medium bestellt.', it: 'E la carne era troppo cotta. Avevo ordinato media cottura.' },
+        { speaker: 'Cameriere', de: 'Das ist nicht akzeptabel, das verstehe ich. Ich informiere sofort die Kueche und wir bereiten ein neues Gericht zu.', it: 'Non e accettabile, la capisco. Informo subito la cucina e prepariamo un nuovo piatto.', expected: 'Ich informiere die Kueche und wir bereiten ein neues Gericht zu.', keywords: ['kueche','informiere','akzeptabel','bereiten','verstehe'] },
+        { speaker: 'Cliente', de: 'Ich hoffe, dass das nicht zu lange dauert.', it: 'Spero che non ci voglia troppo tempo.' },
+        { speaker: 'Cameriere', de: 'In hoechstens zehn Minuten ist alles fertig. Als Entschuldigung moechten wir Ihnen einen Aperitif anbieten.', it: 'Al massimo in dieci minuti e tutto pronto. Come scuse vorremmo offrirle un aperitivo.', expected: 'In zehn Minuten ist alles fertig. Wir moechten Ihnen einen Aperitif anbieten.', keywords: ['minuten','fertig','aperitif','anbieten','entschuldigung'] },
+        { speaker: 'Cliente', de: 'Das ist sehr nett von Ihnen. Danke.', it: 'E molto gentile da parte sua. Grazie.' },
+        { speaker: 'Cameriere', de: 'Selbstverstaendlich! Es tut mir leid fuer die Unannehmlichkeiten. Ich kuemmere mich sofort darum.', it: 'Certamente! Mi scuso per il disagio. Me ne occupo subito.', expected: 'Tut mir leid fuer die Unannehmlichkeiten. Ich kuemmere mich sofort darum.', keywords: ['unannehmlichkeiten','kuemmere','sofort','leid'] },
+      ]
+    },
+    {
+      id: 'menu',
+      icon: '🍽️',
+      label: 'Spiegare il menu',
+      desc: 'Descrivere i piatti e fare raccomandazioni',
+      steps: [
+        { speaker: 'Cliente', de: 'Koennen Sie mir das Tagesgericht empfehlen?', it: 'Puo consigliarmi il piatto del giorno?' },
+        { speaker: 'Cameriere', de: 'Ja, gerne! Heute haben wir ein wunderbares Rindergulasch mit Spaetzle.', it: 'Si, volentieri! Oggi abbiamo uno splendido gulasch di manzo con spaetzle.', expected: 'Heute haben wir … Es ist sehr lecker!', keywords: ['heute','tagesgericht','gulasch','empfehlen','gerne'] },
+        { speaker: 'Cliente', de: 'Was sind Spaetzle genau?', it: 'Cosa sono esattamente gli spaetzle?' },
+        { speaker: 'Cameriere', de: 'Spaetzle sind kleine Nudeln aus Mehl, Eiern und Salz. Eine typische sueddeutsche Spezialitaet.', it: 'Gli spaetzle sono piccola pasta di farina, uova e sale. Una tipica specialita della Germania del sud.', expected: 'Spaetzle sind kleine Nudeln aus Mehl und Eiern. Eine typische Spezialitaet.', keywords: ['nudeln','mehl','eier','spezialitaet','sueddeutsch'] },
+        { speaker: 'Cliente', de: 'Gibt es auch etwas fuer Vegetarier?', it: 'C\'e anche qualcosa per vegetariani?' },
+        { speaker: 'Cameriere', de: 'Ja, natuerlich. Wir haben ein gutes Gemuese-Curry und eine hausgemachte Kuerbissuppe als Vorspeise.', it: 'Si, certo. Abbiamo un ottimo curry di verdure e una zuppa di zucca fatta in casa come antipasto.', expected: 'Ja, wir haben ein Gemuese-Curry und eine Kuerbissuppe fuer Vegetarier.', keywords: ['vegetarier','gemuese','curry','kuerbis','hausgemacht'] },
+        { speaker: 'Cliente', de: 'Und was wuerden Sie als Dessert empfehlen?', it: 'E cosa consiglierebbe come dessert?' },
+        { speaker: 'Cameriere', de: 'Unser Apfelstrudel mit Vanilleeis ist sehr beliebt. Er ist hausgemacht und noch warm.', it: 'Il nostro strudel di mele con gelato alla vaniglia e molto apprezzato. E fatto in casa ed e ancora caldo.', expected: 'Ich empfehle den Apfelstrudel mit Vanilleeis. Er ist hausgemacht.', keywords: ['apfelstrudel','vanilleeis','empfehle','hausgemacht','beliebt'] },
+        { speaker: 'Cliente', de: 'Das klingt sehr gut. Ich nehme das Tagesgericht.', it: 'Sembra molto buono. Prendo il piatto del giorno.' },
+        { speaker: 'Cameriere', de: 'Ausgezeichnete Wahl! Darf ich Ihnen dazu ein Glas Rotwein empfehlen? Er passt sehr gut zum Gulasch.', it: 'Scelta eccellente! Posso consigliarle anche un bicchiere di vino rosso? Si abbina molto bene al gulasch.', expected: 'Ausgezeichnete Wahl! Darf ich Ihnen einen Rotwein empfehlen? Er passt gut zum Gulasch.', keywords: ['ausgezeichnet','wahl','rotwein','empfehlen','passt'] },
+      ]
+    }
+  ],
+  Cuoco: [
+    {
+      id: 'ingredienti',
+      icon: '🥕',
+      label: 'Ingredienti e ricette',
+      desc: 'Descrivere piatti e rispondere su ingredienti',
+      steps: [
+        { speaker: 'Cameriere', de: 'Was sind die Hauptzutaten in diesem Gericht?', it: 'Quali sono gli ingredienti principali di questo piatto?' },
+        { speaker: 'Cuoco', de: 'Das Gericht enthaelt Rindfleisch, Kartoffeln, Zwiebeln und Karotten.', it: 'Il piatto contiene manzo, patate, cipolle e carote.', expected: 'Das Gericht enthaelt Rindfleisch, Kartoffeln und Gemuese.', keywords: ['enthaelt','kartoffeln','fleisch','zwiebeln','karotten'] },
+        { speaker: 'Cameriere', de: 'Ist das Gericht glutenfrei?', it: 'Il piatto e senza glutine?' },
+        { speaker: 'Cuoco', de: 'Nein, leider nicht. Die Sauce enthaelt Weizenmehl. Aber ich kann es ohne Mehl zubereiten.', it: 'No, purtroppo no. La salsa contiene farina di frumento. Ma posso prepararlo senza farina.', expected: 'Nein, es enthaelt Weizenmehl. Aber ich kann es ohne Mehl zubereiten.', keywords: ['weizenmehl','enthaelt','nein','ohne','kann'] },
+        { speaker: 'Cameriere', de: 'Wie lange braucht die Zubereitung?', it: 'Quanto tempo richiede la preparazione?' },
+        { speaker: 'Cuoco', de: 'Das Fleisch muss mindestens zwei Stunden schmoren. Insgesamt dauert es zweieinhalb Stunden.', it: 'La carne deve stufare almeno due ore. In totale ci vogliono due ore e mezza.', expected: 'Das Fleisch schmort zwei Stunden. Insgesamt dauert es zweieinhalb Stunden.', keywords: ['stunden','schmoren','insgesamt','dauert','mindestens'] },
+        { speaker: 'Cameriere', de: 'Ein Gast fragt, ob das Gericht scharf ist.', it: 'Un cliente chiede se il piatto e piccante.' },
+        { speaker: 'Cuoco', de: 'Nein, es ist nicht scharf. Es ist mild gewuerzt mit Paprika, Lorbeer und Thymian.', it: 'No, non e piccante. E aromatizzato delicatamente con paprika, alloro e timo.', expected: 'Nein, es ist nicht scharf. Es ist mit Paprika und Kraeutern gewuerzt.', keywords: ['scharf','mild','paprika','lorbeer','thymian','gewuerzt'] },
+        { speaker: 'Cameriere', de: 'Welche Beilagen empfehlen Sie dazu?', it: 'Quali contorni consiglia?' },
+        { speaker: 'Cuoco', de: 'Ich empfehle Spaetzle oder Kartoffelknoedel. Beide passen sehr gut zum Gulasch.', it: 'Consiglio spaetzle o canederli di patate. Entrambi si abbinano molto bene al gulasch.', expected: 'Ich empfehle Spaetzle oder Kartoffelknoedel als Beilage.', keywords: ['empfehle','spaetzle','knoedel','beilagen','passen'] },
+        { speaker: 'Cameriere', de: 'Perfekt, danke fuer die Informationen!', it: 'Perfetto, grazie per le informazioni!' },
+        { speaker: 'Cuoco', de: 'Gerne! Wenn es weitere Fragen gibt, einfach fragen.', it: 'Prego! Se ci sono altre domande, chiedere pure.', expected: 'Gerne! Bei weiteren Fragen einfach fragen.', keywords: ['gerne','fragen','weitere','einfach'] },
+      ]
+    },
+    {
+      id: 'comande',
+      icon: '🧑‍🍳',
+      label: 'Comunicazione in cucina',
+      desc: 'Comunicare con la brigata di cucina in tedesco',
+      steps: [
+        { speaker: 'Cameriere', de: 'Achtung! Tisch drei: zwei Gulasch, ein Schnitzel und eine Gemuesesuppe als Vorspeise!', it: 'Attenzione! Tavolo tre: due gulasch, una cotoletta e una zuppa di verdure come antipasto!' },
+        { speaker: 'Cuoco', de: 'Verstanden! Ich wiederhole: zwei Gulasch, ein Schnitzel, eine Gemuesesuppe. Soll die Suppe zuerst raus?', it: 'Capito! Ripeto: due gulasch, una cotoletta, una zuppa di verdure. La zuppa deve uscire per prima?', expected: 'Verstanden! Zwei Gulasch, ein Schnitzel, eine Suppe. Soll die Suppe zuerst raus?', keywords: ['verstanden','wiederhole','suppe','zuerst','schnitzel'] },
+        { speaker: 'Cameriere', de: 'Ja, die Suppe zuerst, dann die Hauptgerichte zusammen.', it: 'Si, la zuppa prima, poi i secondi insieme.' },
+        { speaker: 'Cuoco', de: 'Alles klar! In fuenf Minuten ist die Suppe fertig. Die Hauptgerichte brauchen noch zwanzig Minuten.', it: 'Tutto chiaro! Tra cinque minuti la zuppa e pronta. I secondi hanno bisogno di altri venti minuti.', expected: 'Alles klar! Die Suppe in fuenf Minuten, die Hauptgerichte in zwanzig.', keywords: ['klar','minuten','fertig','suppe','hauptgerichte'] },
+        { speaker: 'Cameriere', de: 'Tisch sieben hat eine Aenderung: Schnitzel ohne Kartoffelsalat, der Gast moechte stattdessen Pommes.', it: 'Il tavolo sette ha una modifica: cotoletta senza insalata di patate, il cliente vuole invece patatine fritte.' },
+        { speaker: 'Cuoco', de: 'Kein Problem, ich aendere die Bestellung. Schnitzel fuer Tisch sieben jetzt mit Pommes. Ist notiert.', it: 'Nessun problema, cambio l\'ordine. Cotoletta per tavolo sette ora con patatine. Annotato.', expected: 'Kein Problem, ich aendere es. Schnitzel mit Pommes fuer Tisch sieben. Ist notiert.', keywords: ['aendere','pommes','kein','problem','notiert','bestellung'] },
+        { speaker: 'Cameriere', de: 'Tisch zehn fragt, ob das Dessert noch kommen kann.', it: 'Il tavolo dieci chiede se puo ancora arrivare il dessert.' },
+        { speaker: 'Cuoco', de: 'Ja, welches Dessert? Den Apfelstrudel oder das Schokoladenmousse?', it: 'Si, quale dessert? Lo strudel di mele o la mousse al cioccolato?', expected: 'Ja, welches Dessert? Den Strudel oder das Mousse?', keywords: ['dessert','apfelstrudel','schokolade','mousse','welches'] },
+        { speaker: 'Cameriere', de: 'Den Apfelstrudel bitte. Und noch einen Espresso dazu.', it: 'Lo strudel di mele per favore. E anche un espresso.' },
+        { speaker: 'Cuoco', de: 'Apfelstrudel kommt in zehn Minuten, warm mit Vanilleeis. Den Espresso macht der Barista.', it: 'Lo strudel di mele arriva in dieci minuti, caldo con gelato alla vaniglia. L\'espresso lo fa il barista.', expected: 'Apfelstrudel in zehn Minuten mit Vanilleeis. Den Espresso macht der Barista.', keywords: ['apfelstrudel','minuten','vanilleeis','espresso','barista'] },
+      ]
+    },
+    {
+      id: 'allergeni',
+      icon: '⚠️',
+      label: 'Allergeni',
+      desc: 'Rispondere a domande su allergeni e intolleranze',
+      steps: [
+        { speaker: 'Cameriere', de: 'Ein Gast hat eine schwere Erdnussallergie. Was koennen wir anbieten?', it: 'Un cliente ha una grave allergia alle arachidi. Cosa possiamo offrire?' },
+        { speaker: 'Cuoco', de: 'Das Gulasch und der Fisch enthalten keine Erdnuesse. Aber ich muss die Kreuzkontamination ausschliessen.', it: 'Il gulasch e il pesce non contengono arachidi. Ma devo escludere la contaminazione crociata.', expected: 'Das Gulasch enthaelt keine Erdnuesse. Ich pruefe die Kreuzkontamination.', keywords: ['erdnuss','allergie','kreuzkontamination','enthaelt','ausschliessen'] },
+        { speaker: 'Cameriere', de: 'Ist Kreuzkontamination bei uns moeglich?', it: 'Da noi e possibile la contaminazione crociata?' },
+        { speaker: 'Cuoco', de: 'Wir arbeiten mit getrennten Utensilien. Bei schweren Allergien bereite ich das Gericht in einer separaten Pfanne zu.', it: 'Lavoriamo con utensili separati. In caso di allergie gravi preparo il piatto in una padella separata.', expected: 'Wir haben getrennte Utensilien. Bei schweren Allergien nutze ich eine separate Pfanne.', keywords: ['getrennte','utensilien','separat','pfanne','allergie'] },
+        { speaker: 'Cameriere', de: 'Der Gast ist auch laktoseintolerant. Gibt es Milchprodukte im Gericht?', it: 'Il cliente e anche intollerante al lattosio. Ci sono latticini nel piatto?' },
+        { speaker: 'Cuoco', de: 'Die Sauce enthaelt Butter. Ich kann das Gericht aber auch mit Olivenoel zubereiten, ohne Milchprodukte.', it: 'La salsa contiene burro. Ma posso preparare il piatto anche con olio d\'oliva, senza latticini.', expected: 'Die Sauce enthaelt Butter. Ich kann es mit Olivenoel ohne Milchprodukte zubereiten.', keywords: ['milchprodukte','butter','olivenoel','laktose','ohne'] },
+        { speaker: 'Cameriere', de: 'Enthaelt das Brot Gluten?', it: 'Il pane contiene glutine?' },
+        { speaker: 'Cuoco', de: 'Das normale Brot enthaelt Gluten. Wir haben aber auch glutenfreies Brot.', it: 'Il pane normale contiene glutine. Abbiamo pero anche pane senza glutine.', expected: 'Das normale Brot enthaelt Gluten. Wir haben glutenfreies Brot.', keywords: ['gluten','glutenfrei','brot','normal','enthaelt'] },
+        { speaker: 'Cameriere', de: 'Haben wir ein schriftliches Allergendokument fuer die Gaeste?', it: 'Abbiamo un documento scritto sugli allergeni per gli ospiti?' },
+        { speaker: 'Cuoco', de: 'Ja, wir haben fuer jedes Gericht ein vollstaendiges Allergendokument. Es ist an der Kasse und auf unserer Webseite verfuegbar.', it: 'Si, abbiamo per ogni piatto un documento completo sugli allergeni. E disponibile alla cassa e sul nostro sito web.', expected: 'Ja, wir haben ein vollstaendiges Allergendokument fuer jedes Gericht an der Kasse.', keywords: ['allergendokument','vollstaendig','kasse','webseite','verfuegbar'] },
+      ]
+    },
+    {
+      id: 'preparazione',
+      icon: '🔪',
+      label: 'Preparazione e tecniche',
+      desc: 'Spiegare tecniche di cottura e preparazione',
+      steps: [
+        { speaker: 'Cameriere', de: 'Der Gast fragt, wie das Fleisch zubereitet wird. Gebraten oder geschmort?', it: 'Il cliente chiede come viene preparata la carne. Fritta o stufata?' },
+        { speaker: 'Cuoco', de: 'Das Fleisch wird zuerst bei hoher Hitze angebraten, dann langsam geschmort. So bleibt es zart und saftig.', it: 'La carne viene prima rosolata a fuoco alto, poi stufata lentamente. Cosi rimane tenera e succosa.', expected: 'Das Fleisch wird zuerst angebraten, dann langsam geschmort. So bleibt es zart.', keywords: ['angebraten','geschmort','zart','saftig','hitze'] },
+        { speaker: 'Cameriere', de: 'Kann der Gast das Fleisch medium bestellen?', it: 'Puo il cliente ordinare la carne a media cottura?' },
+        { speaker: 'Cuoco', de: 'Ja, fuer Steaks bieten wir rare, medium und well done an. Fuer Gulasch empfehle ich immer well done.', it: 'Si, per le bistecche offriamo al sangue, media cottura e ben cotto. Per il gulasch consiglio sempre ben cotto.', expected: 'Ja, wir bieten rare, medium und well done an. Fuer Gulasch empfehle ich well done.', keywords: ['medium','rare','well','done','steak','gulasch','empfehle'] },
+        { speaker: 'Cameriere', de: 'Ist die Pasta frisch oder getrocknet?', it: 'La pasta e fresca o secca?' },
+        { speaker: 'Cuoco', de: 'Unsere Pasta machen wir jeden Morgen frisch im Haus. Wir verwenden nur Hartweizenmehl und frische Eier aus der Region.', it: 'La nostra pasta la facciamo ogni mattina fresca in casa. Usiamo solo semola di grano duro e uova fresche della regione.', expected: 'Unsere Pasta ist frisch. Wir machen sie jeden Morgen mit Hartweizenmehl und Eiern.', keywords: ['frisch','pasta','hartweizenmehl','eier','morgen','hausgemacht'] },
+        { speaker: 'Cameriere', de: 'Wie lange kocht die Pasta?', it: 'Quanto cuoce la pasta?' },
+        { speaker: 'Cuoco', de: 'Frische Pasta kocht in zwei bis drei Minuten al dente. Wir kochen sie immer bissfest.', it: 'La pasta fresca cuoce in due o tre minuti al dente. La cuociamo sempre con una leggera resistenza al morso.', expected: 'Frische Pasta kocht in zwei bis drei Minuten al dente.', keywords: ['frische','kocht','minuten','dente','bissfest'] },
+        { speaker: 'Cameriere', de: 'Ein Gast moechte das Schnitzel ohne Panade. Ist das moeglich?', it: 'Un cliente vuole la cotoletta senza panatura. E possibile?' },
+        { speaker: 'Cuoco', de: 'Natuerlich. Ohne Panade braten wir das Schnitzel einfach in Butter und servieren es mit Zitrone. Es ist genauso lecker.', it: 'Certo. Senza panatura friggiamo la cotoletta semplicemente nel burro e la serviamo con limone. E ugualmente gustosa.', expected: 'Ja, ohne Panade braten wir das Schnitzel in Butter mit Zitrone. Es ist auch sehr gut.', keywords: ['panade','butter','gebraten','zitrone','moeglich','ohne'] },
+        { speaker: 'Cameriere', de: 'Perfekt! Danke fuer die Erklaerung.', it: 'Perfetto! Grazie per la spiegazione.' },
+        { speaker: 'Cuoco', de: 'Gerne! Es ist wichtig, dass die Gaeste gut informiert sind. Bei Fragen immer fragen!', it: 'Prego! E importante che gli ospiti siano ben informati. Per domande chiedere sempre!', expected: 'Gerne! Es ist wichtig, dass die Gaeste gut informiert sind.', keywords: ['gerne','wichtig','gaeste','informiert','fragen'] },
+      ]
+    }
+  ]
+};
+// ══════════════════════════════════════════════════
+// STATO
+// ══════════════════════════════════════════════════
+let state = {
+  loginType: 'student',
+  studentName: '',
+  role: null,
+  scenario: null,
+  steps: [],
+  stepIndex: 0,
+  results: [],
+  recognition: null,
+  isRecording: false,
+  ttsUtterance: null,
+  currentSession: null,
+};
+
+const TEACHER_PASSWORD = 'deutsch2024';
+
+// ── GOOGLE SHEETS: incolla qui l'URL della tua Web App Apps Script ──
+// Lascia '' per usare solo il salvataggio locale (localStorage)
+const SHEETS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzfyZVxUgBYelb4KbGoBHHCYo717qKKowQnK_TpXOOgnxrkiFVTGYKtTBaZBwLQqKB4/exec';
+
+function getSessions() {
+  try { return JSON.parse(localStorage.getItem('dlg_sessions') || '[]'); } catch { return []; }
+}
+function saveSessions(arr) {
+  try { localStorage.setItem('dlg_sessions', JSON.stringify(arr)); } catch {}
+}
+
+// ══════════════════════════════════════════════════
+// LOGIN
+// ══════════════════════════════════════════════════
+function switchLoginTab(tab) {
+  state.loginType = tab;
+  document.getElementById('tab-student').classList.toggle('active', tab === 'student');
+  document.getElementById('tab-teacher').classList.toggle('active', tab === 'teacher');
+  document.getElementById('login-student-form').style.display = tab === 'student' ? '' : 'none';
+  document.getElementById('login-teacher-form').style.display = tab === 'teacher' ? '' : 'none';
+}
+function loginStudent() {
+  const name = document.getElementById('student-name').value.trim();
+  if (!name) { alert('Inserisci il tuo nome per continuare.'); return; }
+  state.studentName = name;
+  document.getElementById('user-info').textContent = '👤 ' + name;
+  document.getElementById('btn-logout').style.display = 'block';
+  goSetup();
+}
+function loginTeacher() {
+  const pass = document.getElementById('teacher-pass').value;
+  if (pass !== TEACHER_PASSWORD) {
+    document.getElementById('pass-error').style.display = 'block';
+    return;
+  }
+  document.getElementById('user-info').textContent = '👩‍🏫 Insegnante';
+  document.getElementById('btn-logout').style.display = 'block';
+  showScreen('screen-teacher');
+  renderTeacherPanel();
+}
+function logout() {
+  state = { loginType: 'student', studentName: '', role: null, scenario: null, steps: [], stepIndex: 0, results: [], recognition: null, isRecording: false };
+  document.getElementById('user-info').textContent = '';
+  document.getElementById('btn-logout').style.display = 'none';
+  document.getElementById('student-name').value = '';
+  document.getElementById('teacher-pass').value = '';
+  document.getElementById('pass-error').style.display = 'none';
+  showScreen('screen-login');
+}
+
+// ══════════════════════════════════════════════════
+// SETUP
+// ══════════════════════════════════════════════════
+function goSetup() {
+  state.role = null; state.scenario = null;
+  document.querySelectorAll('.select-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('scenario-section').style.display = 'none';
+  document.getElementById('btn-start').style.display = 'none';
+  showScreen('screen-setup');
+}
+function selectRole(role) {
+  state.role = role;
+  document.getElementById('card-cameriere').classList.toggle('selected', role === 'Cameriere');
+  document.getElementById('card-cuoco').classList.toggle('selected', role === 'Cuoco');
+  renderScenarios();
+  document.getElementById('scenario-section').style.display = 'block';
+  state.scenario = null;
+  document.getElementById('btn-start').style.display = 'none';
+}
+function renderScenarios() {
+  const list = document.getElementById('scenario-list');
+  list.innerHTML = '';
+  (SCENARIOS[state.role] || []).forEach(sc => {
+    const el = document.createElement('div');
+    el.className = 'scenario-item';
+    el.id = 'sc-' + sc.id;
+    el.innerHTML = `<span class="s-icon">${sc.icon}</span><div><div class="s-label">${sc.label}</div><div class="s-desc">${sc.desc}</div></div>`;
+    el.onclick = () => selectScenario(sc.id);
+    list.appendChild(el);
+  });
+}
+function selectScenario(id) {
+  state.scenario = id;
+  document.querySelectorAll('.scenario-item').forEach(el => el.classList.remove('selected'));
+  document.getElementById('sc-' + id).classList.add('selected');
+  document.getElementById('btn-start').style.display = 'block';
+}
+function startDialogue() {
+  if (!state.role || !state.scenario) return;
+  const sc = SCENARIOS[state.role].find(s => s.id === state.scenario);
+  state.steps = sc.steps;
+  state.stepIndex = 0;
+  state.results = [];
+  state.currentSession = {
+    student: state.studentName,
+    role: state.role,
+    scenario: sc.label,
+    date: new Date().toLocaleString('it-IT'),
+    exchanges: []
+  };
+  document.getElementById('dlg-badge-role').textContent = state.role;
+  document.getElementById('dlg-badge-scenario').textContent = sc.label;
+  showScreen('screen-dialogue');
+  renderStep();
+}
+
+// ══════════════════════════════════════════════════
+// DIALOGO
+// ══════════════════════════════════════════════════
+function renderStep() {
+  const step = state.steps[state.stepIndex];
+  const total = state.steps.length;
+  document.getElementById('dlg-step').textContent = `${state.stepIndex + 1} / ${total}`;
+  document.getElementById('dlg-progress').style.width = ((state.stepIndex / total) * 100) + '%';
+  document.getElementById('feedback-box').style.display = 'none';
+  document.getElementById('btn-next').style.display = 'none';
+  document.getElementById('answer-input').value = '';
+  state._translationShown = false;
+
+  // È il turno dello studente se il passo ha "keywords" o "expected" (deve rispondere)
+  const isStudentTurn = step.speaker === state.role && (step.keywords || step.expected);
+
+  if (isStudentTurn) {
+    // Turno dello studente: mostra contesto in italiano ma NON la frase tedesca da indovinare
+    document.getElementById('dlg-speaker').textContent = '✍️ Tocca a te — ' + step.speaker;
+    document.getElementById('dlg-text').textContent = '💬 ' + step.it;
+    document.getElementById('dlg-translation').style.display = 'none';
+    document.getElementById('translation-toggle').style.display = 'none';
+    document.querySelector('.tts-btn').style.display = 'none';
+    document.querySelector('.answer-area').style.display = 'block';
+    document.querySelector('.action-row').style.display = 'flex';
+  } else {
+    // Battuta dell'interlocutore: mostra testo tedesco e traduzione
+    document.getElementById('dlg-speaker').textContent = step.speaker;
+    document.getElementById('dlg-text').textContent = step.de;
+    document.getElementById('dlg-translation').textContent = '🇮🇹 ' + step.it;
+    document.getElementById('dlg-translation').style.display = 'none';
+    document.getElementById('translation-toggle').style.display = 'block';
+    document.getElementById('translation-toggle').textContent = '🇮🇹 Non ho capito — mostra traduzione';
+    document.querySelector('.tts-btn').style.display = 'block';
+    document.querySelector('.answer-area').style.display = 'none';
+    document.querySelector('.action-row').style.display = 'none';
+    document.getElementById('btn-next').style.display = 'block';
+    document.getElementById('btn-next').textContent = state.stepIndex + 1 < state.steps.length ? 'Avanti →' : '🎉 Vedi risultati';
+  }
+}
+
+function nextStep() {
+  state.stepIndex++;
+  if (state.stepIndex >= state.steps.length) {
+    finishDialogue();
+  } else {
+    renderStep();
+  }
+}
+
+async function sendAnswer() {
+  const answer = document.getElementById('answer-input').value.trim();
+  if (!answer) { alert('Scrivi prima una risposta!'); return; }
+  const step = state.steps[state.stepIndex];
+  await evaluateWithClaude(answer, step);
+}
+
+async function requestHint() {
+  const step = state.steps[state.stepIndex];
+  showHint(step);
+}
+
+function showHint(step) {
+  const fb = document.getElementById('feedback-box');
+  fb.className = 'feedback-box hint';
+  document.getElementById('fb-title').textContent = '💡 Suggerimento';
+  document.getElementById('fb-body').textContent = `Prova a rispondere qualcosa come: "${step.expected || step.de}"`;
+  document.getElementById('fb-correction').style.display = 'none';
+  fb.style.display = 'block';
+  const usedTranslationHint = state._translationShown || false;
+  state._translationShown = false;
+  state.results.push({ step: step.de, answer: '(aiuto richiesto)', result: 'hint', usedTranslation: usedTranslationHint });
+  if (state.currentSession) state.currentSession.exchanges.push({ prompt: step.de, answer: '(aiuto richiesto)', eval: 'aiuto', usedTranslation: usedTranslationHint });
+  document.getElementById('btn-next').style.display = 'block';
+  document.getElementById('btn-next').textContent = 'Avanti →';
+}
+
+async function evaluateWithClaude(answer, step) {
+  document.getElementById('loading-spinner').style.display = 'flex';
+  document.getElementById('btn-next').style.display = 'none';
+  document.getElementById('feedback-box').style.display = 'none';
+
+  const systemPrompt = `Sei un tutor di lingua tedesca per studenti di livello A1 in un corso di ristorazione professionale. Il tuo compito è VALUTARE la risposta dello studente.
+
+REGOLE DI VALUTAZIONE:
+1. Accetta la risposta come CORRETTA se: il significato è comprensibile, la terminologia professionale è quella giusta, la grammatica non impedisce la comprensione.
+2. Considera la risposta come da CORREGGERE solo se: manca vocabolo tecnico essenziale, l'errore grammaticale rende la frase incomprensibile, o il registro è completamente sbagliato.
+3. NON correggere: errori stilistici, ordine alternativo delle parole se non ambiguo, piccoli errori ortografici che non cambiano il significato, mancanza di articolo se la frase è comprensibile.
+4. Sii INCORAGGIANTE e breve. Max 2-3 frasi.
+
+Rispondi SOLO con un JSON valido (no markdown) in questo formato esatto:
+{"ok": true/false, "feedback_it": "messaggio breve in italiano incoraggiante", "correction_de": "frase corretta in tedesco se necessaria, altrimenti null"}`;
+
+  const userPrompt = `Scenario: ${state.role} in un ristorante.
+Battuta precedente (da rispondere): "${step.de}" (= ${step.it})
+Risposta dello studente: "${answer}"
+Parole chiave attese: ${(step.keywords || []).join(', ')}
+
+Valuta la risposta secondo le regole.`;
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: [{ role: 'user', content: userPrompt }]
+      })
+    });
+    const data = await resp.json();
+    const text = data.content?.[0]?.text || '{}';
+    const clean = text.replace(/```json|```/g, '').trim();
+    const result = JSON.parse(clean);
+    showFeedback(result, answer, step);
+  } catch (err) {
+    // Fallback: valutazione semplice per keyword matching
+    const answerLower = answer.toLowerCase();
+    const matched = (step.keywords || []).some(k => answerLower.includes(k.toLowerCase()));
+    showFeedback({ ok: matched, feedback_it: matched ? 'Bene! La risposta va benissimo.' : 'Ricontrolla la risposta, potrebbe mancare qualche parola chiave.', correction_de: matched ? null : step.expected }, answer, step);
+  } finally {
+    document.getElementById('loading-spinner').style.display = 'none';
+  }
+}
+
+function showFeedback(result, answer, step) {
+  const fb = document.getElementById('feedback-box');
+  const ok = result.ok;
+  fb.className = 'feedback-box ' + (ok ? 'correct' : 'wrong');
+  document.getElementById('fb-title').textContent = ok ? '✅ Ottimo!' : '⚠️ Quasi! Piccola correzione';
+  document.getElementById('fb-body').textContent = result.feedback_it || '';
+  const corrEl = document.getElementById('fb-correction');
+  if (!ok && result.correction_de) {
+    corrEl.style.display = 'block';
+    corrEl.innerHTML = `<strong>Forma suggerita:</strong> <em>${result.correction_de}</em>`;
+  } else {
+    corrEl.style.display = 'none';
+  }
+  fb.style.display = 'block';
+  const usedTranslation = state._translationShown || false;
+  state._translationShown = false;
+  state.results.push({ step: step.de, answer, result: ok ? 'correct' : 'wrong', usedTranslation });
+  if (state.currentSession) {
+    state.currentSession.exchanges.push({
+      prompt: step.de,
+      answer,
+      eval: ok ? 'corretto' : ('da correggere: ' + (result.correction_de || '')),
+      usedTranslation
+    });
+  }
+  document.getElementById('btn-next').style.display = 'block';
+  const isLast = state.stepIndex + 1 >= state.steps.length;
+  document.getElementById('btn-next').textContent = isLast ? '🎉 Vedi risultati' : 'Prossima battuta →';
+}
+
+// ══════════════════════════════════════════════════
+// FINE
+// ══════════════════════════════════════════════════
+function finishDialogue() {
+  const correct = state.results.filter(r => r.result === 'correct').length;
+  const total = state.results.filter(r => r.result !== 'hint').length || 1;
+  const pct = Math.round((correct / total) * 100);
+  document.getElementById('summary-name').textContent = state.studentName;
+  document.getElementById('summary-score').textContent = pct + '%';
+  const bd = document.getElementById('summary-breakdown');
+  bd.innerHTML = state.results.map(r => `
+    <div class="breakdown-item">
+      <span>${r.step.substring(0, 40)}…</span>
+      <span class="${r.result === 'correct' ? 'ex-correct' : r.result === 'hint' ? 'ex-skipped' : 'ex-wrong'}">
+        ${r.result === 'correct' ? '✅' : r.result === 'hint' ? '💡 aiuto' : '⚠️'}
+      </span>
+    </div>`).join('');
+  // Salva sessione in localStorage (backup locale)
+  if (state.currentSession) {
+    state.currentSession.score = pct + '%';
+    const sessions = getSessions();
+    sessions.unshift(state.currentSession);
+    saveSessions(sessions.slice(0, 50));
+    // Salva anche su Google Sheets se configurato
+    saveToSheets(state.currentSession);
+  }
+  showScreen('screen-summary');
+}
+
+// ══════════════════════════════════════════════════
+// TTS
+// ══════════════════════════════════════════════════
+function speakText() {
+  const text = document.getElementById('dlg-text').textContent;
+  if (!text) return;
+  window.speechSynthesis.cancel();
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.lang = 'de-DE';
+  utt.rate = 0.85;
+  const btn = document.getElementById('tts-btn');
+  btn.classList.add('playing');
+  utt.onend = () => btn.classList.remove('playing');
+  utt.onerror = () => btn.classList.remove('playing');
+  window.speechSynthesis.speak(utt);
+}
+
+// ══════════════════════════════════════════════════
+// STT
+// ══════════════════════════════════════════════════
+function toggleSTT() {
+  if (state.isRecording) {
+    state.recognition && state.recognition.stop();
+    return;
+  }
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) { alert('Il tuo browser non supporta il riconoscimento vocale. Prova Chrome o Edge.'); return; }
+  state.recognition = new SpeechRecognition();
+  state.recognition.lang = 'de-DE';
+  state.recognition.interimResults = false;
+  state.recognition.onstart = () => {
+    state.isRecording = true;
+    document.getElementById('stt-btn').classList.add('recording');
+    document.getElementById('stt-btn').textContent = '⏹️';
+  };
+  state.recognition.onresult = e => {
+    const transcript = e.results[0][0].transcript;
+    document.getElementById('answer-input').value = transcript;
+  };
+  state.recognition.onend = () => {
+    state.isRecording = false;
+    document.getElementById('stt-btn').classList.remove('recording');
+    document.getElementById('stt-btn').textContent = '🎙️';
+  };
+  state.recognition.start();
+}
+
+// ══════════════════════════════════════════════════
+// TEACHER PANEL
+// ══════════════════════════════════════════════════
+function renderTeacherPanel() {
+  // Mostra stato connessione Google Sheets
+  const statusEl = document.getElementById('sheets-status');
+  if (SHEETS_WEBHOOK_URL) {
+    statusEl.style.display = 'block';
+    statusEl.style.background = '#eef5ec';
+    statusEl.style.color = '#4a6741';
+    statusEl.style.border = '1px solid #7aab6f';
+    statusEl.innerHTML = '✅ Sincronizzazione Google Sheets attiva — i dati vengono salvati anche online';
+  } else {
+    statusEl.style.display = 'block';
+    statusEl.style.background = '#fff9ec';
+    statusEl.style.color = '#a07030';
+    statusEl.style.border = '1px solid #e8c97a';
+    statusEl.innerHTML = "⚠️ Google Sheets non configurato — i dati sono salvati solo su questo browser. <strong>Incolla l'URL della Web App</strong> nella variabile <code>SHEETS_WEBHOOK_URL</code> nel codice HTML per abilitare il salvataggio condiviso.";
+  }
+  const sessions = getSessions();
+  const list = document.getElementById('session-list');
+  if (!sessions.length) {
+    list.innerHTML = '<div class="no-sessions">Nessuna sessione registrata ancora.</div>';
+    return;
+  }
+  list.innerHTML = sessions.map(function(s, i) {
+    var scoreBadge = s.score ? '<span class="badge" style="background:#eef5ec;color:var(--sage);border:1px solid var(--sage-light)">\u{1F4CA} ' + s.score + '</span>' : '';
+    var transl = (s.exchanges||[]).filter(function(e){return e.usedTranslation;}).length;
+    var translBadge = transl > 0 ? '<span class="badge" style="background:#fff5e0;color:#a07030;border:1px solid #e8c97a">\uD83C\uDDEE\uD83C\uDDF9 trad. ' + transl + 'x</span>' : '';
+    var exchanges = (s.exchanges||[]).map(function(ex) {
+      var evalClass = ex.eval.startsWith('corretto') ? 'ex-correct' : ex.eval === 'aiuto' ? 'ex-skipped' : 'ex-wrong';
+      var evalIcon = ex.eval.startsWith('corretto') ? '\u2705 ' : ex.eval === 'aiuto' ? '\uD83D\uDCA1 ' : '\u26A0\uFE0F ';
+      var translNote = ex.usedTranslation ? '<div class="ex-translation-used">\uD83C\uDDEE\uD83C\uDDF9 traduzione consultata</div>' : '';
+      return '<div class="exchange"><div class="ex-prompt">\uD83D\uDCAC ' + ex.prompt + '</div><div class="ex-answer">\u270D\uFE0F ' + ex.answer + '</div><div class="ex-eval ' + evalClass + '">' + evalIcon + ex.eval + '</div>' + translNote + '</div>';
+    }).join('');
+    return '<div class="session-card" onclick="toggleSession(' + i + ')"><div class="session-card-header"><span class="session-student">\uD83D\uDC64 ' + s.student + '</span><span class="session-date">' + s.date + '</span></div><div class="session-meta"><span class="badge badge-role">' + s.role + '</span><span class="badge badge-scenario">' + s.scenario + '</span>' + scoreBadge + translBadge + '</div><div class="session-detail" id="sd-' + i + '">' + exchanges + '</div></div>';
+  }).join('');
+}
+function toggleSession(i) {
+  const el = document.getElementById('sd-' + i);
+  el.classList.toggle('open');
+}
+function clearSessions() {
+  if (confirm('Cancellare tutti i log delle sessioni?')) {
+    saveSessions([]);
+    renderTeacherPanel();
+  }
+}
+
+// ══════════════════════════════════════════════════
+// SALVATAGGIO GOOGLE SHEETS
+// ══════════════════════════════════════════════════
+function saveToSheets(session) {
+  if (!SHEETS_WEBHOOK_URL) return;
+  try {
+    // Usiamo un form invisibile per aggirare le restrizioni CORS di Google Sites
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = SHEETS_WEBHOOK_URL;
+    form.target = 'sheets-iframe'; // invia in un iframe nascosto
+    form.style.display = 'none';
+
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = 'payload';
+    input.value = JSON.stringify(session);
+    form.appendChild(input);
+
+    // iframe nascosto per ricevere la risposta senza ricaricare la pagina
+    let iframe = document.getElementById('sheets-iframe');
+    if (!iframe) {
+      iframe = document.createElement('iframe');
+      iframe.name = 'sheets-iframe';
+      iframe.id = 'sheets-iframe';
+      iframe.style.display = 'none';
+      document.body.appendChild(iframe);
+    }
+
+    document.body.appendChild(form);
+    form.submit();
+    setTimeout(() => form.remove(), 3000);
+    console.log('Dati inviati a Google Sheets');
+  } catch (err) {
+    console.warn('Salvataggio Google Sheets non riuscito:', err);
+  }
+}
+
+// ══════════════════════════════════════════════════
+// TRADUZIONE
+// ══════════════════════════════════════════════════
+function showTranslation() {
+  document.getElementById('dlg-translation').style.display = 'block';
+  document.getElementById('translation-toggle').style.display = 'none';
+  // Logga che l'allievo ha usato la traduzione
+  const step = state.steps[state.stepIndex];
+  if (state.currentSession && step) {
+    if (!state.currentSession.translationsUsed) state.currentSession.translationsUsed = [];
+    state.currentSession.translationsUsed.push(step.de);
+  }
+  // Marca il prossimo exchange come "traduzione vista"
+  state._translationShown = true;
+}
+
+// ══════════════════════════════════════════════════
+// UTILITY
+// ══════════════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+</script>
+</body>
+</html>
